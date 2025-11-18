@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Catalog</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .product { border: 1px solid #ccc; padding: 10px; margin-bottom: 10px; border-radius: 5px; }
+        .out-of-stock { background-color: #fdd; border-left: 5px solid red; }
+        .in-stock { border-left: 5px solid green; }
+        button { padding: 10px 15px; margin-right: 10px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>Product Catalog Display</h1>
+    <button onclick="fetchProducts('/products')">Load All Products</button>
+    <button onclick="fetchProducts('/products/instock')">Load In-Stock Products Only</button>
+    <hr>
+    
+    <h2>Product List</h2>
+    <div id="product-list">
+        <p>Click a button above to fetch data from the API...</p>
+    </div>
+
+    <script>
+        const BASE_URL = 'http://localhost:3000';
+        const productList = document.getElementById('product-list');
+
+        function renderProducts(products) {
+            productList.innerHTML = ''; 
+            if (products.length === 0) {
+                productList.innerHTML = '<p>No products found matching the criteria.</p>';
+                return;
+            }
+
+            products.forEach(product => {
+                const productDiv = document.createElement('div');
+                productDiv.classList.add('product');
+                productDiv.classList.add(product.inStock ? 'in-stock' : 'out-of-stock');
+                
+                productDiv.innerHTML = `
+                    <h3>${product.name}</h3>
+                    <p><strong>Category:</strong> ${product.category}</p>
+                    <p><strong>Price:</strong> ₹${product.price.toLocaleString('en-IN')}</p>
+                    <p><strong>Status:</strong> ${product.inStock ? '✅ In Stock' : '❌ Out of Stock'}</p>
+                `;
+                productList.appendChild(productDiv);
+            });
+        }
+
+        // Fetches data from the specified API endpoint
+        async function fetchProducts(endpoint) {
+            try {
+                const response = await fetch(BASE_URL + endpoint);
+                const data = await response.json();
+                
+                // If the endpoint is /products/categories, handle the unique format
+                if (endpoint === '/products/categories') {
+                    // This is for demonstration, the main buttons use /products and /products/instock
+                    productList.innerHTML = `<h3>Unique Categories:</h3><p>${data.categories.join(', ')}</p>`;
+                } else {
+                    renderProducts(data);
+                }
+            } catch (error) {
+                productList.innerHTML = '<p style="color: red;">Error fetching data. Ensure the Node.js server is running on port 3000.</p>';
+                console.error('Error:', error);
+            }
+        }
+    </script>
+</body>
+</html>
